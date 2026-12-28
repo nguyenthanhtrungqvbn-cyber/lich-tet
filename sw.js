@@ -1,0 +1,5 @@
+// Lưu cả app vào máy để chạy offline. Sửa app thì tăng số phiên bản.
+const V="lich-v4",F=["./", "index.html", "lich.js", "tet.js", "fonts.css", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "bvp-latin-400.woff2", "bvp-latin-500.woff2", "bvp-latin-600.woff2", "bvp-latin-700.woff2", "bvp-vietnamese-400.woff2", "bvp-vietnamese-500.woff2", "bvp-vietnamese-600.woff2", "bvp-vietnamese-700.woff2", "yes-latin-400.woff2", "yes-vietnamese-400.woff2", "sec-latin-600.woff2", "sec-latin-800.woff2", "sec-vietnamese-600.woff2", "sec-vietnamese-800.woff2"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('lich-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))});

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lịch vạn niên</title>
+<meta name="claude:search" content="Lịch vạn niên Việt Nam với bộ hình Tết: xem lịch cả tháng, ngày âm dương, can chi, giờ hoàng đạo, tiết khí, trực, sao, tuổi xung và hướng xuất hành. Người dùng vuốt để đổi ngày và tháng, tạo hình nền iPhone có in lịch, đổi ngày âm sang dương và ngược lại, lưu ngày giỗ và sinh nhật để đếm ngược. Vietnamese lunar calendar app for phones.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lịch Tết"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#8f0d22">
+<style>
+:root{color-scheme:light dark;--red:light-dark(#c4122b,#a3152a);--sheet:light-dark(#fff,#1a0f12);--ink:light-dark(#231517,#f6e9e6);--soft:light-dark(#6d5a5c,#bfa6a5);--line:light-dark(#eadcdc,#3f2a2d);--acc:light-dark(#c4122b,#ff7a80);--sat:light-dark(#0b6b57,#6fd0b6);--gold:#ffd45c;--tint:light-dark(#fff3d1,#40300f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sheet);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h2{font:800 32px/1.05 "Saira Extra Condensed",Impact,sans-serif}h3{font-size:16px;font-weight:700}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+input:not([type=checkbox]),select{width:100%;height:46px;border:1px solid var(--soft);border-radius:8px;background:var(--sheet);padding:0 10px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.btn{background:var(--red);color:#fff;border-radius:8px;padding:0 18px;font-weight:600}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#app{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#app>section{padding:0 12px}#app>section>h2{padding:18px 4px 0}
+#hero{--hi:#fff;--hs:#8f0d22;position:relative;height:clamp(196px,30svh,260px);color:var(--hi);margin:0 -12px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:var(--hs)}
+#art{position:absolute;inset:0;width:100%;height:100%}
+#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--hs),transparent 62%);opacity:.72}
+#hero>div{position:absolute;z-index:1}
+.top{inset:0 0 auto;display:flex;justify-content:flex-end;gap:6px;padding:6px 10px}
+.top button,.pick span{background:#0000004d;color:#fff;border-radius:22px;padding:0 14px;font-weight:600;font-size:14px;min-height:44px;display:flex;align-items:center}
+.pick{position:relative;overflow:hidden;border-radius:22px}.pick input{position:absolute;inset:0;opacity:0;height:100%}.pick:focus-within{outline:3px solid var(--gold)}
+.now{left:18px;bottom:12px;right:18px}
+#dt{font-weight:600}#num{font:800 clamp(100px,16svh,136px)/.84 "Saira Extra Condensed",Impact,sans-serif;width:max-content;padding:2px 0 8px}
+.lu{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}#ld{font:800 25px/1 "Saira Extra Condensed",sans-serif}
+#cdn{display:block;background:var(--tint);font-weight:600;font-size:14px;text-align:center;margin:0 -12px;padding:6px 12px}
+.flip{animation:flip .24s ease-out}.flop{animation:flop .24s ease-out}
+@keyframes flip{from{transform:translateX(30px);opacity:.1}}@keyframes flop{from{transform:translateX(-30px);opacity:.1}}
+.blk{padding:18px 4px;border-top:1px solid var(--line)}h2+.blk{border:0}
+.thumbs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:10px -16px 0;padding:3px 16px 6px;scrollbar-width:none}
+.thumbs button{flex:none;width:104px;padding:0;scroll-snap-align:center;font-size:13px;font-weight:500}
+.thumbs canvas{display:block;width:104px;height:138px;border-radius:12px}.thumbs [aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--acc)}.thumbs [aria-pressed=true]{color:var(--acc);font-weight:700}
+.thumbs span{display:block;padding-top:5px}
+.two{display:flex;align-items:center;justify-content:space-between;gap:10px}
+</style>
+<style>
+.mhead{padding:6px 0 0;display:grid;grid-template-columns:44px 1fr 92px 44px;gap:6px;align-items:center}
+.mhead button{font-size:28px}
+#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:6px}
+#grid i{font-style:normal;text-align:center;font-size:14px;font-weight:600;color:var(--soft);padding-bottom:6px}
+#grid button{position:relative;height:clamp(46px,calc((100svh - 400px)/6),70px);padding:1px 2px;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:1px}
+#grid b{font:600 25px/1.1 "Saira Extra Condensed",sans-serif}#grid small{font-size:13px;line-height:1.2;color:var(--soft)}
+#grid .su b,#grid .h b{color:var(--acc)}#grid .sa b{color:var(--sat)}#grid .o{opacity:.38}
+#grid .f small{color:var(--acc);font-weight:700}
+#grid .g::after{content:"";position:absolute;top:7px;right:12%;width:7px;height:7px;border-radius:50%;background:light-dark(#e0a100,#ffd45c)}
+#grid .e::before{content:"";position:absolute;bottom:3px;width:20px;height:3px;border-radius:2px;background:var(--acc)}
+#grid .t{background:var(--red);border-radius:8px}#grid .t b,#grid .t small{color:#fff}
+#grid .s{box-shadow:inset 0 0 0 2px var(--acc);border-radius:8px}#grid .t.s{box-shadow:inset 0 0 0 2px var(--gold)}
+ul{list-style:none;margin:8px 0 0;padding:0}li{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:9px 0}li:first-child{border:0}
+li>b{font:800 25px/1 "Saira Extra Condensed",sans-serif;color:var(--acc)}li span{overflow-wrap:anywhere}li small{display:block;font-size:14px;color:var(--soft)}li button{padding:0 8px;color:var(--soft);font-size:14px}
+</style>
+<div id="app" data-v="cal">
+<section id="v-cal" aria-label="Lịch tháng">
+ <div id="hero"><canvas id="art" aria-hidden="true"></canvas>
+  <div class="top"><label class="pick"><span>Chọn ngày</span><input type="date" id="jump" aria-label="Chọn ngày"></label><button id="today">Hôm nay</button></div>
+  <div class="now"><p id="dt"></p><div id="num"></div><div class="lu"><span id="ld"></span><span id="hcc"></span></div></div></div>
+ <strong id="cdn"></strong>
+ <div class="mhead"><button id="mp" aria-label="Tháng trước">‹</button><select id="ms" aria-label="Tháng"></select><input id="my" type="number" inputmode="numeric" min="1800" max="2199" aria-label="Năm"><button id="mn" aria-label="Tháng sau">›</button></div>
+ <div id="grid"></div>
+ <div class="blk" style="margin-top:8px"><div class="two"><h3>Hình Tết</h3><button class="btn" id="mkw">Làm hình nền</button></div><div class="thumbs"></div></div>
+</section>
+
+<style>
+.lun{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;background:var(--red);color:#fff;padding:12px 14px;border-radius:12px;margin-bottom:14px}
+.lun svg{width:64px;height:64px;display:block}.lun b{font:800 30px/1.05 "Saira Extra Condensed",Impact,sans-serif;display:block}.lun span{font-size:14px;display:block}
+.good{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.tag{font-weight:700;padding:3px 10px;border-radius:6px;background:var(--tint)}.tag.no{background:none;border:1px solid var(--soft)}
+#fe{color:var(--acc);font-weight:600;padding-bottom:10px}#fe:empty{display:none}
+#hours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+#hours div{background:var(--tint);border-radius:8px;padding:8px;text-align:center;font-size:14px;line-height:1.3}#hours b{display:block;font-size:16px}#hours .now{background:var(--red);color:#fff}
+dl{margin:0}dl div{display:grid;grid-template-columns:112px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}dl div:first-child{border:0}dt{color:var(--soft);font-size:14px;padding-top:1px}dd{margin:0}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+</style>
+<section id="v-info" aria-label="Chi tiết ngày">
+ <div class="blk"><p id="fe"></p><div class="lun"><svg id="moon" viewBox="-40 -40 80 80" aria-hidden="true"></svg><div><b id="lbig"></b><span id="lcc"></span></div></div>
+  <div class="good"><span class="tag" id="hd"></span><span id="ky"></span></div><h3 style="margin-top:14px">Giờ hoàng đạo</h3><div id="hours"></div></div>
+ <div class="blk"><dl id="info"></dl></div>
+ <div class="blk"><h3>Ngày lễ trong tháng</h3><ul id="fests"></ul>
+  <p class="note">Trên lịch: chấm vàng là ngày hoàng đạo, gạch đỏ là ngày anh đã lưu. Âm lịch tính theo giờ Việt Nam (GMT+7). Phần tốt xấu theo tập tục dân gian, để tham khảo.</p></div>
+</section>
+
+<style>
+.wg{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:10px 4px 18px}
+#phone{position:relative;width:min(270px,100%);aspect-ratio:1290/2796;margin:0 auto;border-radius:40px;overflow:hidden;border:7px solid #1a1a1c;background:#1a1a1c}
+#wimg{width:100%;height:100%;object-fit:cover;display:block;-webkit-touch-callout:default}
+#clk{position:absolute;top:8.5%;left:0;right:0;text-align:center;color:#fff;pointer-events:none;font-size:13px;font-weight:500;text-shadow:0 1px 6px #0006}#clk b{display:block;font-size:66px;line-height:1;font-weight:600;letter-spacing:-2px}
+#phone.light #clk{color:#6b0f1b;text-shadow:none}
+.up{display:flex;align-items:center;justify-content:center;border:1px solid var(--soft);border-radius:8px;min-height:46px;font-weight:600;position:relative;cursor:pointer}.up input{position:absolute;inset:0;opacity:0;height:100%}.up:focus-within{outline:3px solid var(--gold)}
+.ctl{display:grid;gap:10px;align-content:start}.lb{font-size:14px;color:var(--soft)}.ctl ol{margin:0;padding-left:22px}.ctl li{display:list-item;border:0;padding:3px 0}
+</style>
+<section id="v-wall" aria-label="Hình nền">
+ <h2>Hình nền iPhone</h2>
+ <div class="thumbs"></div>
+ <div class="wg"><div id="phone"><img id="wimg" alt=""><div id="clk"><b>9:41</b>Đồng hồ minh họa</div></div>
+  <div class="ctl"><label for="wk" class="lb">Kiểu<select id="wk"><option value="day">Tờ lịch ngày</option><option value="month">Lịch cả tháng</option><option value="none">Chỉ lấy hình</option></select></label>
+   <label for="wd" class="lb" id="wdl">Ngày<input type="date" id="wd" min="1800-01-01" max="2199-12-31"></label>
+   <label for="wm" class="lb" id="wml" hidden>Tháng<select id="wm"></select></label>
+   <label class="up">Dùng ảnh của anh<input type="file" id="wf" accept="image/*" aria-label="Dùng ảnh của anh"></label>
+   <button class="btn" id="wsave" hidden>Lưu ảnh</button><p id="wsay" role="status" style="font-weight:600"></p>
+   <h3>Cài làm hình nền</h3><ol><li>Bấm “Lưu ảnh”, hoặc nhấn giữ vào ảnh rồi chọn “Lưu vào Ảnh”.</li><li>Mở ứng dụng Ảnh, bấm nút Chia sẻ, chọn “Dùng làm hình nền”.</li><li>Ảnh không tự đổi ngày. Muốn tự đổi mỗi ngày thì dùng bộ hình từng ngày với app Phím tắt.</li></ol></div></div>
+</section>
+
+<style>
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.row label{font-size:14px;color:var(--soft)}
+.out{margin-top:14px;padding:14px;background:var(--tint);border-radius:8px}.out b{font:800 30px/1.1 "Saira Extra Condensed",sans-serif;display:block}
+.out button{color:var(--acc);font-weight:600;padding:0}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px}.chk input{width:22px;height:22px;accent-color:#c4122b}
+</style>
+<section id="v-conv" aria-label="Đổi ngày">
+ <h2>Đổi ngày</h2>
+ <div class="blk"><h3>Dương sang âm</h3><div style="margin-top:12px"><input type="date" id="cs" aria-label="Ngày dương" min="1800-01-01" max="2199-12-31"></div><div class="out" id="o1"></div></div>
+ <div class="blk"><h3>Âm sang dương</h3>
+  <div class="row"><label for="cd">Ngày<select id="cd"></select></label><label for="cm">Tháng<select id="cm"></select></label><label for="cy">Năm<input id="cy" type="number" inputmode="numeric" min="1800" max="2199"></label></div>
+  <label class="chk"><input type="checkbox" id="cl">Tháng nhuận</label><div class="out" id="o2"></div></div>
+</section>
+
+<section id="v-ev" aria-label="Ngày cần nhớ">
+ <h2>Ngày cần nhớ</h2>
+ <div class="blk"><h3>Sắp tới</h3><ul id="evs"></ul><p class="note" id="sync"></p></div>
+ <form class="blk" id="ef"><h3>Thêm ngày giỗ, sinh nhật</h3>
+  <div style="margin-top:12px"><input id="en" maxlength="80" placeholder="Ví dụ: Giỗ ông nội" aria-label="Tên ngày"></div>
+  <div class="row"><label for="et">Lịch<select id="et"><option value="am">Âm</option><option value="duong">Dương</option></select></label><label for="ed">Ngày<select id="ed"></select></label><label for="em">Tháng<select id="em"></select></label></div>
+  <p class="note" id="emsg" role="status">Lặp lại hằng năm. Tháng thiếu không có ngày 30 thì tính ngày 29.</p>
+  <button class="btn" style="margin-top:12px">Lưu ngày này</button></form>
+</section>
+</div>
+
+<style>
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--sheet);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{display:grid;justify-items:center;gap:2px;padding:7px 2px;font-size:13px;color:var(--soft);font-weight:500}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-pressed=true]{color:var(--acc);font-weight:700}
+#app[data-v=cal]>:is(#v-wall,#v-conv,#v-ev),#app[data-v=wall]>:is(#v-info,#v-conv,#v-ev),#app[data-v=conv]>:is(#v-info,#v-wall,#v-ev),#app[data-v=ev]>:is(#v-info,#v-wall,#v-conv){display:none}
+@media(max-width:899px){#app:not([data-v=cal]) #v-cal{display:none}#app{width:100%;max-width:620px;margin:0 auto}}
+@media(min-width:900px){#app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden;width:100%;max-width:1240px;margin:0 auto}#app>section{overflow-y:auto}.wg{grid-template-columns:270px 1fr}}
+</style>
+<nav>
+ <button data-v="cal"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8 3v4M16 3v4M8 13.500h.01M12 13.500h.01M16 13.500h.01M8 16.800h.01M12 16.800h.01"/></svg>Lịch</button>
+ <button data-v="wall"><svg viewBox="0 0 24 24"><rect x="6.500" y="3" width="11" height="18" rx="2.500"/><path d="M6.500 16l3.500-3.500 3 3 1.500-1.500 3 3M13.500 8.500h.01"/></svg>Hình nền</button>
+ <button data-v="conv"><svg viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Đổi ngày</button>
+ <button data-v="ev"><svg viewBox="0 0 24 24"><path d="M12 20s-8-4.6-8-10.4A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6C20 15.4 12 20 12 20z"/></svg>Cần nhớ</button>
+</nav>
+<script src="lich.js"></script><script src="tet.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const WD=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'],dow=j=>mod(j+1,7),p2=n=>String(n).padStart(2,'0');
+const LM=['','Giêng','Hai','Ba','Tư','Năm','Sáu','Bảy','Tám','Chín','Mười','Một','Chạp'];
+const lname=l=>`${l.d} tháng ${LM[l.m]}${l.leap?' nhuận':''}`,dmy=j=>{const s=sol(j);return`${s.d}/${s.m}/${s.y}`};
+const now=()=>{const d=new Date;return jdn(d.getDate(),d.getMonth()+1,d.getFullYear())};
+const iso=j=>{const s=sol(j);return`${s.y}-${p2(s.m)}-${p2(s.d)}`},unIso=v=>{const[y,m,d]=v.split('-').map(Number);return y>=1800&&y<=2199&&m&&d?jdn(d,m,y):0};
+const LO=jdn(1,1,1800),HI=jdn(31,12,2199),clamp=j=>Math.min(HI,Math.max(LO,j));
+const HS={'1/1':'Tết Dương lịch','3/2':'Thành lập Đảng','14/2':'Lễ tình nhân','27/2':'Thầy thuốc Việt Nam','8/3':'Quốc tế Phụ nữ','26/3':'Thành lập Đoàn','30/4':'Giải phóng miền Nam','1/5':'Quốc tế Lao động','7/5':'Chiến thắng Điện Biên Phủ','19/5':'Sinh nhật Bác Hồ','1/6':'Quốc tế Thiếu nhi','21/6':'Báo chí Việt Nam','28/6':'Gia đình Việt Nam','27/7':'Thương binh Liệt sĩ','19/8':'Cách mạng tháng Tám','2/9':'Quốc khánh','10/10':'Giải phóng Thủ đô','13/10':'Doanh nhân Việt Nam','20/10':'Phụ nữ Việt Nam','20/11':'Nhà giáo Việt Nam','24/11':'Văn hóa Việt Nam','22/12':'Quân đội Nhân dân','24/12':'Đêm Giáng sinh','25/12':'Giáng sinh'};
+const HL={'1/1':'Mùng 1 Tết','2/1':'Mùng 2 Tết','3/1':'Mùng 3 Tết','15/1':'Rằm tháng Giêng','3/3':'Tết Hàn thực','10/3':'Giỗ Tổ Hùng Vương','15/4':'Lễ Phật đản','5/5':'Tết Đoan ngọ','7/7':'Thất tịch','15/7':'Vu lan','15/8':'Tết Trung thu','23/12':'Ông Công ông Táo'};
+const BIG=['Tết Dương lịch','Giải phóng miền Nam','Quốc tế Lao động','Quốc khánh','Mùng 1 Tết','Mùng 2 Tết','Mùng 3 Tết','Giao thừa','Giỗ Tổ Hùng Vương'];
+const fest=(j,l)=>{const s=sol(j),o=[];if(!l.leap){const h=HL[l.d+'/'+l.m];h&&o.push(h);if(l.m===12&&l.d===l.len)o.push('Giao thừa')}const h=HS[s.d+'/'+s.m];h&&o.push(h);return o};
+const HY=['Đông Bắc','Tây Bắc','Tây Nam','Nam','Đông Nam'],TAI=['Đông Nam','Đông Nam','Đông','Đông','Bắc','Nam','Tây Nam','Tây Nam','Tây','Tây Bắc'];
+const TX=['Hợp khởi đầu, nhậm chức, xuất hành. Kiêng động thổ.','Hợp dọn dẹp, chữa bệnh, bỏ cái cũ. Kiêng cưới hỏi.','Hợp cầu tài, khai trương, cúng lễ. Kiêng nhậm chức.','Hợp sửa đường, san nền, việc thường. Kiêng việc lớn.','Hợp ký kết, cưới hỏi, nhập học. Kiêng kiện tụng.','Hợp xây sửa, trồng trọt. Kiêng chuyển nhà, xuất hành.','Hợp phá dỡ đồ cũ. Kiêng cưới hỏi, khai trương.','Hợp cúng lễ, việc nhẹ. Kiêng leo cao, đi sông nước.','Hợp khai trương, cưới hỏi, nhập học. Kiêng kiện tụng.','Hợp thu nợ, nhập kho. Kiêng khởi công, an táng.','Hợp khai trương, động thổ, xuất hành. Kiêng an táng.','Hợp lấp hố, đắp đập, sửa tường. Kiêng khai trương.'];
+
+let today=now(),sel=today,vm,evs=[];
+const syncM=()=>{const s=sol(sel);vm={m:s.m,y:s.y}};syncM();
+const opts=(n,f)=>Array.from({length:n},(_,i)=>`<option value="${i+1}">${f(i+1)}</option>`).join('');
+$('ms').innerHTML=opts(12,i=>'Tháng '+i);$('cd').innerHTML=$('ed').innerHTML=opts(30,i=>i);$('cm').innerHTML=$('em').innerHTML=opts(12,i=>i);
+
+function moon(j){const a=mod((j+.5-TZ-newMoon(F((j-E0)/SYN)))/SYN,1)*2*PI,r=32,x=r*Math.cos(a),wax=a<PI;
+ $('moon').innerHTML=`<circle r="32" fill="#00000055"/><path fill="#ffe9a8" d="M0 -32A32 32 0 0 ${wax?1:0} 0 32A${Math.abs(x).toFixed(1)} 32 0 0 ${(x>0)===wax?0:1} 0 -32"/>`}
+function day(dir){const s=sol(sel),l=lunar(sel),w=dow(sel),f=fest(sel,l),mine=evs.filter(e=>hits(e,sel,l)).map(e=>e.name),c=dCan(sel),h=dChi(sel);
+ $('dt').textContent=`${WD[w]}, ${dmy(sel)}`;$('num').textContent=s.d;$('fe').textContent=[...mine,...f].join(' · ');$('jump').value=iso(sel);
+ const N=$('num');N.className='';if(dir){void N.offsetWidth;N.className=dir>0?'flip':'flop'}
+ const lt=lunar(today),ty=lt.m===1&&lt.d<4?lt.y:lt.y+1,tj=toSol(1,1,ty);$('cdn').textContent=tj>today?`Còn ${tj-today} ngày đến Tết ${yCC(ty)}`:`Chúc mừng năm mới ${yCC(ty)}`;
+ $('ld').textContent=`Âm ${l.d}/${l.m}${l.leap?' nhuận':''}`;$('hcc').textContent='Ngày '+CAN[c]+' '+CHI[h];$('lbig').textContent=lname(l);$('lcc').textContent=`Năm ${yCC(l.y)}, tháng ${mCC(l.m,l.y)}, ngày ${CAN[c]} ${CHI[h]}`;moon(sel);
+ const g=dayGod(sel,l);$('hd').textContent=GOOD[g]?'Ngày hoàng đạo':'Ngày hắc đạo';$('hd').className='tag'+(GOOD[g]?'':' no');
+ $('ky').textContent=[GOD[g],[5,14,23].includes(l.d)&&'Nguyệt kỵ',[3,7,13,18,22,27].includes(l.d)&&'Tam nương'].filter(Boolean).join(', ');
+ const hr=sel===today?F(mod(new Date().getHours()+1,24)/2):-1;
+ $('hours').innerHTML=CHI.map((n,i)=>GOOD[god(i,h)]?`<div class="${i===hr?'now':''}"><b>${CAN[mod(c*2+i,10)]} ${n}</b>${mod(i*2-1,24)}h–${i*2+1}h</div>`:'').join('');
+ const t=term(sel);let a=sel,b=sel;while(term(a-1)===t)a--;while(term(b)===t)b++;const tr=truc(sel),xc=mod(h+6,12),yN=sol(today).y;
+ const xung=[4,6].map(k=>{const cc=mod(c+k,10),ys=[];for(let y=yN;y>yN-90;y--)if(mod(y+6,10)===cc&&mod(y+8,12)===xc)ys.push(y);return`${CAN[cc]} ${CHI[xc]} (${ys.reverse().join(', ')})`});
+ const df=sel-today;
+ $('info').innerHTML=[['Cách hôm nay',df?`${Math.abs(df)} ngày ${df>0?'nữa':'trước'}`:'Chính là hôm nay'],['Tiết khí',`${TERM[t]}, từ ${dmy(a)}. ${TERM[(t+1)%24]} bắt đầu ${dmy(b)}`],['Trực',`<b>${TRUC[tr]}.</b> ${TX[tr]}`],['Sao',TU[tu(sel)]],['Ngũ hành',nap(sel)],['Tuổi xung',`Tuổi ${CHI[xc]}. Xung nặng: ${xung.join('; ')}`],['Xuất hành',`Hỷ thần: ${HY[c%5]}. Tài thần: ${TAI[c]}`]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
+function month(){const{m,y}=vm,f=jdn(1,m,y),st=f-mod(dow(f)-1,7),n=(m===12?jdn(1,1,y+1):jdn(1,m+1,y))-f,rows=Math.ceil((f-st+n)/7);$('ms').value=m;$('my').value=y;let o=['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<i>${x}</i>`).join(''),ff=[];
+ for(let j=st;j<st+rows*7;j++){const s=sol(j),l=lunar(j),w=dow(j),h=fest(j,l),inM=s.m===m,ev=evs.some(e=>hits(e,j,l));if(inM&&h.length)ff.push([s,l,h]);
+  const k=[w===0&&'su',w===6&&'sa',!inM&&'o',h.some(x=>BIG.includes(x))&&'h',(l.d===1||l.d===15)&&'f',GOOD[dayGod(j,l)]&&'g',ev&&'e',j===today&&'t',j===sel&&'s'].filter(Boolean).join(' ');
+  o+=`<button data-j="${j}" class="${k}" aria-label="${s.d}/${s.m}/${s.y}, âm lịch ${lname(l)}"><b>${s.d}</b><small>${l.d===1||j===f?l.d+'/'+l.m+(l.leap?'n':''):l.d}</small></button>`}
+ $('grid').innerHTML=o;$('fests').innerHTML=ff.map(([s,l,h])=>`<li><b>${s.d}/${s.m}</b><span>${h.join(', ')}<small>Âm lịch ${lname(l)}</small></span></li>`).join('')||'<li style="display:block">Không có ngày lễ.</li>'}
+function conv(){const j=unIso($('cs').value);$('o1').innerHTML=j?res(`${lname(lunar(j))} năm ${yCC(lunar(j).y)}`,`${WD[dow(j)]}, ngày ${CAN[dCan(j)]} ${CHI[dChi(j)]}`,j):'Chọn ngày từ năm 1800 đến 2199.';
+ const y=+$('cy').value,k=y>=1800&&y<=2199?toSol(+$('cd').value,+$('cm').value,y,$('cl').checked):-1;
+ $('o2').innerHTML=k>0?res(`${WD[dow(k)]}, ${dmy(k)}`,`Năm ${yCC(y)}, ngày ${CAN[dCan(k)]} ${CHI[dChi(k)]}`,k):k?'Nhập năm từ 1800 đến 2199.':'Năm này không có ngày đó'+($('cl').checked?' (tháng này không nhuận).':' (tháng thiếu, chỉ 29 ngày).')}
+const res=(a,b,j)=>`<b>${a}</b>${b}<br><button data-j="${j}">Xem tờ lịch ngày này</button>`;
+
+// ngày cần nhớ
+function occ(e,y){if(e.type==='am'){return toSol(e.d,e.m,y)||toSol(29,e.m,y)}const n=jdn(e.m===12?31:1,e.m===12?12:e.m+1,y)-(e.m===12?0:1);return Math.min(jdn(e.d,e.m,y),n)}
+const hits=(e,j,l)=>occ(e,e.type==='am'?l.y:sol(j).y)===j&&!(e.type==='am'&&l.leap);
+const next=e=>{const y=e.type==='am'?lunar(today).y:sol(today).y,a=occ(e,y);return a>=today?a:occ(e,y+1)};
+function evl(){$('evs').innerHTML=evs.map(e=>[next(e),e]).sort((a,b)=>a[0]-b[0]).map(([j,e])=>`<li><b>${j-today||'Nay'}</b><span>${esc(e.name)}<small>${j===today?'Hôm nay':'ngày nữa'}, ${WD[dow(j)].toLowerCase()} ${dmy(j)}${e.type==='am'?`, âm ${e.d}/${e.m}`:''}</small></span><button data-del="${esc(e.id)}" aria-label="Xóa ${esc(e.name)}">Xóa</button></li>`).join('')||'<li style="display:block">Chưa có ngày nào. Thêm ngày giỗ hoặc sinh nhật bên dưới, lịch sẽ tự đếm ngược.</li>'}
+const KEY='lvn-events';try{evs=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(evs))}catch{}};
+let db=null,base='';const say=t=>$('sync').textContent=t;
+const push=async e=>{const{p,...d}=e;await db.doc(base+'/'+e.id).set(d);delete e.p;keep()};
+const okE=e=>e&&typeof e.name==='string'&&e.d>=1&&e.d<=31&&e.m>=1&&e.m<=12;
+async function cloud(){if(!window.claude){say('Lưu ngay trong máy này. Xóa app khỏi màn hình chính là mất danh sách.');return}say('Đang nối tài khoản. Tạm lưu trên máy này.');try{const u=await window.claude?.use('user'),d=await window.claude?.use('db'),id=u&&await u.id();if(!d||!id)throw 0;base='data/users/'+id;db=d;
+ d.collection(base).onSnapshot(s=>{if(s.metadata?.fromCache)return;const got=s.docs.map(x=>({...x.data(),id:x.id})).filter(okE),ids=new Set(got.map(e=>e.id)),pend=evs.filter(e=>e.p&&!ids.has(e.id));evs=[...got,...pend];keep();all();say('Đã lưu vào tài khoản, mở trên máy nào cũng thấy. Chỉ mình anh xem được.');pend.forEach(e=>push(e).catch(()=>say('Chưa lưu được lên tài khoản, tạm giữ trên máy này.')))},()=>{db=null;say('Mất kết nối. Tạm lưu trên máy này.')})}catch{say('Chỉ lưu trên máy này.')}}
+$('ef').addEventListener('submit',async v=>{v.preventDefault();const name=$('en').value.trim(),e={id:'e'+Date.now().toString(36),name,type:$('et').value,d:+$('ed').value,m:+$('em').value,p:1};
+ if(!name){$('emsg').textContent='Anh nhập tên ngày trước đã.';$('en').focus();return}
+ if(e.type==='duong'&&e.d>[31,29,31,30,31,30,31,31,30,31,30,31][e.m-1]){$('emsg').textContent=`Tháng ${e.m} dương lịch không có ngày ${e.d}.`;return}
+ evs.push(e);keep();$('en').value='';$('emsg').textContent='Đã thêm '+name+'.';all();if(db)try{await push(e)}catch{say('Chưa lưu được lên tài khoản, tạm giữ trên máy này.')}});
+$('et').addEventListener('change',()=>{const n=$('et').value==='am'?30:31,o=$('ed').value;$('ed').innerHTML=opts(n,i=>i);$('ed').value=Math.min(o,n)});
+$('evs').addEventListener('click',async v=>{const b=v.target.closest('[data-del]');if(!b)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Xóa thật?';b.style.color='var(--acc)';return}const id=b.dataset.del,old=evs,e=evs.find(x=>x.id===id);if(!db&&!e.p){say('Đang mất kết nối nên chưa xóa được.');return}evs=evs.filter(x=>x.id!==id);keep();all();if(db)try{await db.doc(base+'/'+id).delete()}catch{evs=old;keep();all();say('Chưa xóa được, thử lại sau.')}});
+
+const all=()=>{day();month();evl()};
+const go=(j,dir)=>{sel=clamp(j);syncM();day(dir);month()};
+const show=v=>{const A=$('app');A.dataset.v=v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(innerWidth<900)A.scrollTop=0;if(v==='wall')wall()};
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');b&&show(b.dataset.v)});
+$('app').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b){go(+b.dataset.j);if(b.closest('.out'))show('cal')}});
+$('today').onclick=()=>{go(today,today>=sel?1:-1);show('cal')};
+$('jump').onchange=e=>{const j=unIso(e.target.value);j&&go(j)};$('jump').onclick=e=>{try{e.target.showPicker()}catch{}};
+const shift=n=>{const t=vm.y*12+vm.m-1+n;if(t>=21600&&t<26400){vm={y:F(t/12),m:t%12+1};month()}};
+$('mp').onclick=()=>shift(-1);$('mn').onclick=()=>shift(1);$('ms').onchange=e=>{vm.m=+e.target.value;month()};$('my').onchange=e=>{vm.y=Math.min(2199,Math.max(1800,F(+e.target.value)||sol(today).y));month()};
+['cs','cd','cm','cy','cl'].forEach(i=>$(i).addEventListener('input',conv));
+const swipe=(el,f)=>{let x,y;el.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});el.addEventListener('touchend',e=>{const a=e.changedTouches[0].clientX-x,b=e.changedTouches[0].clientY-y;if(Math.abs(a)>45&&Math.abs(a)>1.5*Math.abs(b))f(a<0?1:-1)},{passive:true})};
+swipe($('hero'),d=>go(sel+d,d));swipe($('grid'),shift);
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowLeft')go(sel-1,-1);if(e.key==='ArrowRight')go(sel+1,1)});
+const tick=()=>{const n=now();if(n!==today){const at=sel===today;today=n;if(at){sel=n;syncM()}all()}else if(sel===today)day()};
+document.addEventListener('visibilitychange',()=>document.hidden||tick());setInterval(tick,60000);
+const L0=lunar(today);$('cs').value=iso(today);$('cd').value=L0.d;$('cm').value=L0.m;$('cy').value=L0.y;$('cl').checked=L0.leap;$('ed').value=L0.d;$('em').value=L0.m;
+
+// bộ hình Tết + hình nền
+let th='vang';try{const q=localStorage.getItem('lvn-hinh');if(TET.S[q])th=q}catch{}
+const DPR=Math.min(3,devicePixelRatio||1),paint=(cv,id)=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;cv.width=w*DPR;cv.height=h*DPR;const x=cv.getContext('2d');x.scale(DPR,DPR);TET.draw(x,w,h,id)};
+document.querySelectorAll('.thumbs').forEach(t=>t.innerHTML=TET.ids.map(i=>`<button data-th="${i}"><canvas></canvas><span>${TET.S[i].n}</span></button>`).join(''));
+const thumbs=()=>document.querySelectorAll('.thumbs button').forEach(b=>{b.setAttribute('aria-pressed',!photo&&b.dataset.th===th||photo&&!b.closest('#v-wall')&&b.dataset.th===th);const c=b.firstChild;if(!c.dataset.ok&&c.clientWidth){c.dataset.ok=1;paint(c,b.dataset.th)}});
+const hero=()=>{const S=TET.S[th],H=$('hero');H.style.setProperty('--hi',S.ink);H.style.setProperty('--hs',S.sc);H.classList.toggle('light',!!S.light);paint($('art'),th)};
+const WC=document.createElement('canvas');let photo=null,url='',blob=null,seq=0;
+const wm=$('wm');{const s=sol(today);wm.innerHTML=Array.from({length:14},(_,i)=>{const t=s.y*12+s.m-1+i,y=F(t/12),m=t%12+1;return`<option value="${y}-${m}">Tháng ${m} năm ${y}</option>`}).join('')}
+async function wall(){thumbs();const me=++seq,W=1290,HH=2796;try{await Promise.all(['800 60px "Saira Extra Condensed"','600 60px "Saira Extra Condensed"','400 60px "Yeseva One"','500 40px "Be Vietnam Pro"','600 40px "Be Vietnam Pro"'].map(f=>document.fonts.load(f,'Tháng Tết ngày giỗ 0123456789')))}catch{}
+ if(me!==seq)return;const c=WC;c.width=W;c.height=HH;const x=c.getContext('2d'),S=TET.S[th];
+ if(photo){const k=Math.max(W/photo.width,HH/photo.height),a=photo.width*k,b=photo.height*k;x.drawImage(photo,(W-a)/2,(HH-b)/2,a,b)}else TET.draw(x,W,HH,th);
+ if(!S.light||photo){const q=x.createLinearGradient(0,HH*.05,0,HH*.31),z=photo?'#000000':S.sc;q.addColorStop(0,z+'00');q.addColorStop(.4,z+'8c');q.addColorStop(.75,z+'8c');q.addColorStop(1,z+'00');x.fillStyle=q;x.fillRect(0,HH*.05,W,HH*.26)}
+ const kd=$('wk').value,wj=unIso($('wd').value)||today;if(kd==='month')board(x,W,HH,photo?null:S);if(kd==='day')leafDay(x,W,HH,wj);
+ blob=new Blob([Uint8Array.from(atob(c.toDataURL('image/jpeg',.93).split(',')[1]),q=>q.charCodeAt(0))],{type:'image/jpeg'});const im=$('wimg');if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);im.src=url;im.alt='Hình nền '+(photo?'ảnh của anh':S.n)+', '+(kd==='day'?dmy(wj):wm.selectedOptions[0].text);$('phone').classList.toggle('light',!photo&&!!S.light);$('wsay').textContent=''}
+const TN='Có công mài sắt có ngày nên kim|Ăn quả nhớ kẻ trồng cây|Uống nước nhớ nguồn|Không thầy đố mày làm nên|Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao|Gần mực thì đen, gần đèn thì sáng|Đi một ngày đàng học một sàng khôn|Tốt gỗ hơn tốt nước sơn|Lá lành đùm lá rách|Thương người như thể thương thân|Chớ thấy sóng cả mà ngã tay chèo|Kiến tha lâu cũng đầy tổ|Tích tiểu thành đại|Đói cho sạch, rách cho thơm|Học ăn, học nói, học gói, học mở|Lời nói chẳng mất tiền mua, lựa lời mà nói cho vừa lòng nhau|Một điều nhịn, chín điều lành|Bán anh em xa, mua láng giềng gần|Công cha như núi Thái Sơn, nghĩa mẹ như nước trong nguồn chảy ra|Một giọt máu đào hơn ao nước lã|Thua keo này bày keo khác|Có chí thì nên|Thất bại là mẹ thành công|Tay làm hàm nhai, tay quai miệng trễ|Chậm mà chắc|Trăm hay không bằng tay quen|Muốn biết phải hỏi, muốn giỏi phải học|Lửa thử vàng, gian nan thử sức|Đồng tâm hiệp lực, việc gì cũng xong|Buôn có bạn, bán có phường|Của ít lòng nhiều|Người làm ra của, của không làm ra người|Kính trên nhường dưới|Anh em như thể tay chân|Thuận vợ thuận chồng, tát biển Đông cũng cạn|Ở hiền gặp lành|Gieo nhân nào gặt quả ấy|Cây ngay không sợ chết đứng|Một nghề cho chín còn hơn chín nghề|Còn nước còn tát|Sông có khúc, người có lúc'.split('|');
+function leafDay(x,W,H,j){const X=84,w=W-168,top=H*.418,bh=H*.4,bot=top+bh,R='#a3171c',ink='#2e1a12',s=sol(j),l=lunar(j),dc=dCan(j),dh=dChi(j),g=dayGod(j,l),C=W/2,fs=fest(j,l),hol=fs.some(q=>BIG.includes(q))||(!l.leap&&(l.m===12&&l.d>=23||l.m===1&&l.d<=5)),
+ // ngày thường: mỗi thứ một màu, màu đỏ chỉ dành cho lễ và dịp Tết (23 tháng Chạp đến mùng 5)
+ num=hol?'#d01c25':['#b02a86','#1f5fa8','#2b7a3d','#6b3fa0','#b8620b','#0b7a78','#34409a'][dow(j)];
+ const T=(t,X,Y,f,c,al='center',mw)=>{x.font=f;x.fillStyle=c;x.textAlign=al;x.fillText(t,X,Y,mw)},b=(p,z)=>`${p} ${z}px "Be Vietnam Pro",sans-serif`,y1=z=>`400 ${z}px "Yeseva One",serif`;x.textBaseline='alphabetic';
+ x.save();x.shadowColor='#0007';x.shadowBlur=50;x.shadowOffsetY=22;x.fillStyle='#e9d3a4';x.beginPath();x.roundRect(X+10,top+20,w-20,bh+8,22);x.fill();x.restore();const p=x.createLinearGradient(0,top,0,bot);p.addColorStop(0,'#fff6e0');p.addColorStop(1,'#f8e8c6');x.fillStyle=p;x.beginPath();x.roundRect(X,top,w,bh,20);x.fill();
+ x.fillStyle=R;x.beginPath();x.roundRect(X,top,w,46,[20,20,0,0]);x.fill();x.fillStyle='#f0b840';[.09,.91].forEach(q=>{x.beginPath();x.arc(X+w*q,top+23,11,0,7);x.fill()});
+ const L=X+52,Q=X+w-52;T(`Tháng ${s.m}, ${s.y}`,L,top+116,b(600,42),R,'left');const lt=l.m===1&&l.d<4?l.y:l.y+1,tj=toSol(1,1,lt),n=tj-j;T(n>0&&n<=100?`Còn ${n} ngày đến Tết`:'Năm '+yCC(l.y),Q,top+116,b(600,42),R,'right');
+ T(s.d,C,top+498,y1(425),num);
+ x.fillStyle=R;x.fillRect(L,top+560,w-104,88);T(WD[dow(j)],C,top+622,y1(54),'#ffd983');
+ const Y=top+728;['Năm '+yCC(l.y),'Tháng '+mCC(l.m,l.y),`Ngày ${CAN[dc]} ${CHI[dh]}`].forEach((t,i)=>T(t,L,Y+i*56,b(500,36),ink,'left',350));T(GOOD[g]?'Ngày hoàng đạo':'Ngày hắc đạo',L,Y+168,b(600,36),GOOD[g]?'#a8650a':'#7d6a5c','left',350);
+ T(l.d,C,Y+78,y1(150),ink);T(`Tháng ${LM[l.m]}${l.leap?' nhuận':''}${l.len===30?' (đủ)':' (thiếu)'}`,C,Y+140,b(500,34),ink,'center',340);
+ T('Giờ hoàng đạo',Q,Y,b(600,36),R,'right');const hs=CHI.filter((_,i)=>GOOD[god(i,dh)]);[hs.slice(0,3),hs.slice(3)].forEach((a,i)=>T(a.join(', '),Q,Y+56+i*56,b(500,36),ink,'right',350));T(`Tiết ${TERM[term(j)]}`,Q,Y+168,b(500,36),'#7d6a5c','right',350);
+ x.strokeStyle='#a3171c44';x.lineWidth=3;x.beginPath();x.moveTo(L,Y+212);x.lineTo(Q,Y+212);x.stroke();
+ const mine=evs.filter(e=>hits(e,j,l)).map(e=>e.name),big=[...mine,...fs].join(' · '),q=big||TN[mod(j*7,TN.length)];x.font=b(600,40);
+ const ws=q.split(' '),ln=[''];ws.forEach(a=>{const t=ln[ln.length-1];if(t&&x.measureText(t+' '+a).width>w-120)ln.push(a);else ln[ln.length-1]=t?t+' '+a:a});const two=ln.length>1;if(two){const m=Math.ceil(ws.length/2);ln.splice(0,ln.length,ws.slice(0,m).join(' '),ws.slice(m).join(' '))}
+ ln.forEach((t,i)=>T(t,C,Y+(two?262:286)+i*50,b(600,two?36:42),big?'#d01c25':'#7c0f14','center',w-104))}
+function board(x,W,H,S){const[y,m]=wm.value.split('-').map(Number),f=jdn(1,m,y),st=f-mod(dow(f)-1,7),e=m===12?jdn(1,1,y+1):jdn(1,m+1,y),rows=Math.ceil((e-st)/7),L=S?.light,ink=L?'#4a0d14':'#fff',dim=L?'#4a0d14bb':'#ffffffc4',hot=L?'#c4122b':'#ffd45c';
+ const X=70,w=W-140,top=H*.405,rh=136,hh=250,bh=hh+rows*rh+34;x.fillStyle=L?'#fff6ead9':S?S.sc+'ee':'#000000a6';x.beginPath();x.roundRect(X,top,w,bh,60);x.fill();
+ const fn=(p,s)=>x.font=`${p} ${s}px "Saira Extra Condensed","Arial Narrow",sans-serif`;x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle=ink;fn(800,104);x.fillText('Tháng '+m,X+52,top+122);const tw=x.measureText('Tháng '+m).width;fn(600,60);x.fillStyle=dim;x.fillText(y,X+52+tw+22,top+122);
+ const l0=lunar(f),l1=lunar(e-1);x.textAlign='right';x.fillStyle=hot;x.fillText(yCC(l1.y),X+w-52,top+122);x.textAlign='center';const cw=(w-60)/7,cx=i=>X+30+cw*(i+.5);fn(600,46);
+ ['T2','T3','T4','T5','T6','T7','CN'].forEach((t,i)=>{x.fillStyle=i===6?hot:dim;x.fillText(t,cx(i),top+212)});
+ for(let j=f;j<e;j++){const i=j-st,cX=cx(i%7),Y=top+hh+F(i/7)*rh,l=lunar(j),h=fest(j,l),big=h.some(q=>BIG.includes(q));if(big){x.fillStyle=L?'#c4122b':'#ffd45c';x.beginPath();x.roundRect(cX-cw*.44,Y-6,cw*.88,rh-10,24);x.fill()}
+  x.fillStyle=big?(L?'#fff':'#7a0a18'):i%7===6?hot:ink;fn(800,78);x.fillText(j-f+1,cX,Y+68);if(!big)x.fillStyle=l.d===1||l.d===15?hot:dim;fn(600,42);x.fillText(l.d===1||j===f?l.d+'/'+l.m:l.d,cX,Y+114)}}
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;th=b.dataset.th;try{localStorage.setItem('lvn-hinh',th)}catch{}photo=null;hero();thumbs();if($('app').dataset.v==='wall')wall()});
+$('mkw').onclick=()=>{const o=`${vm.y}-${vm.m}`;if([...wm.options].some(q=>q.value===o))wm.value=o;$('wk').value='day';$('wd').value=iso(sel);kind();show('wall')};
+const kind=()=>{const k=$('wk').value;$('wdl').hidden=k!=='day';$('wml').hidden=k!=='month'};$('wd').value=iso(today);$('wk').onchange=()=>{kind();wall()};wm.onchange=$('wd').onchange=wall;
+$('wf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{photo=await createImageBitmap(f);wall()}catch{$('wsay').textContent='Không đọc được ảnh này, anh chọn ảnh khác.'}e.target.value=''};
+let dl=null;const dq=window.claude?.use?.('downloads');dq&&dq.then(d=>{dl=d;$('wsave').hidden=!d}).catch(()=>{});
+// chạy như app riêng: lưu ảnh qua bảng chia sẻ của iPhone, giữ app để mở offline
+const own=!window.claude;
+if(own&&navigator.canShare)try{$('wsave').hidden=!navigator.canShare({files:[new File(['x'],'a.jpg',{type:'image/jpeg'})]})}catch{}
+if(own&&'serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(own)navigator.storage?.persist?.().catch(()=>{});
+$('wsave').onclick=async()=>{if(!blob)return;if(own){try{await navigator.share({files:[new File([blob],`hinh-nen-lich-${$('wk').value==='day'?$('wd').value:wm.value}.jpg`,{type:'image/jpeg'})]})}catch(e){if(e.name!=='AbortError')$('wsay').textContent='Chưa lưu được. Anh nhấn giữ vào ảnh rồi chọn Lưu vào Ảnh.'}return}if(!dl)return;try{await dl.save({filename:`hinh-nen-lich-${$('wk').value==='day'?$('wd').value:wm.value}.jpg`,data:blob});$('wsay').textContent='Đã lưu ảnh.'}catch{$('wsay').textContent='Chưa lưu được. Anh nhấn giữ vào ảnh rồi chọn Lưu vào Ảnh.'}};
+const ro=new ResizeObserver(hero);ro.observe($('hero'));document.fonts?.load('800 20px "Saira Extra Condensed"','TẾT').then(()=>{hero();document.querySelectorAll('.thumbs canvas').forEach(c=>delete c.dataset.ok);thumbs()}).catch(()=>{});
+show('cal');all();conv();hero();thumbs();cloud();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
